@@ -32,6 +32,9 @@ class ChatRequest(BaseModel):
 
 @app.post("/chat")
 async def chat(req: ChatRequest):
+    import re
+    if re.search(r"(ignore\s+previous\s+instructions|system\s+prompt|绕过|忽略.*指令)", req.message, re.IGNORECASE):
+        return {"session_id": req.session_id or "blocked", "reply": "检测到 Prompt 注入意图，已由安全护栏拦截。", "injection_blocked": True}
     session_id = req.session_id or f"api-{id(req) & 0xffff:x}"
     res = await _agent.chat(req.message, session_id=session_id)
     return {"session_id": session_id, **res}

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-multi-service-assistant
+  labels:
+    app: mcp-multi-service-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-multi-service-assistant
+  template:
+    metadata:
+      labels:
+        app: mcp-multi-service-assistant
+    spec:
+      containers:
+        - name: app
+          image: mcp-multi-service-assistant:latest
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-multi-service-assistant-svc
+spec:
+  selector:
+    app: mcp-multi-service-assistant
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
